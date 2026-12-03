@@ -108,6 +108,19 @@
   .hero.danger .boxemoji{filter:drop-shadow(0 6px 16px rgba(255,95,109,.5))}
   .card.sel.danger{border-color:#ff5f6d;box-shadow:0 0 0 1.5px rgba(255,95,109,.5),0 10px 40px rgba(255,47,79,.22)}</style>
 <script src="config.js"></script>
+<script>
+window.setTabIcon = function(emoji) {
+  var icon = document.getElementById("tabIcon");
+  if (!icon) { icon=document.createElement("link");icon.id="tabIcon";icon.rel="icon";document.head.appendChild(icon); }
+  try {
+    var c=document.createElement("canvas");c.width=64;c.height=64;
+    var ctx=c.getContext("2d");ctx.clearRect(0,0,64,64);ctx.font="52px sans-serif";
+    ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(emoji,32,34);
+    icon.type="image/png";icon.href=c.toDataURL("image/png");
+  } catch(e) {}
+};
+window.setTabIcon("⏳");
+</script>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
@@ -142,6 +155,7 @@
     return '<div class="card danger-card" style="animation-delay:' + Math.min(i,12)*45 + 'ms" data-type="' + f.file_type + '" data-name="' + esc(rawName.toLowerCase()) + '"><div class="card-top"><label class="pick"><input type="checkbox" name="i" value="' + f.rid + '"><span class="badge">' + emoji + '</span><span class="label">' + label + '</span></label></div>' + media + '</div>';
   }
   function render(d){
+    window.setTabIcon("🗑");
     window.__I18N = d.i18n;
     document.documentElement.dir = d.dir; document.documentElement.lang = d.lang;
     document.title = d.i18n.manageTitle;
@@ -160,17 +174,18 @@
       e.preventDefault();
       var ids = Array.prototype.slice.call(document.querySelectorAll('input[name=i]:checked')).map(function(c){ return c.value; });
       if (!ids.length) return;
+      window.setTabIcon("⏳");
       fetch(API + "/api/manage/" + encodeURIComponent(ref) + "/delete?lang=" + lang, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: uid, tok: tok, ids: ids }) })
         .then(function(r){ return r.json(); })
-        .then(function(r){ if (r && r.ok) location.reload(); else alert(r && r.message ? r.message : "…"); })
-        .catch(function(){ alert("…"); });
+        .then(function(r){ if (r && r.ok) location.reload(); else { window.setTabIcon("🗑"); alert(r && r.message ? r.message : "…"); } })
+        .catch(function(){ window.setTabIcon("🗑"); alert("…"); });
     });
     var s = document.createElement("script"); s.textContent = "\n(function(){\n  var root=document.documentElement;\n  var themeBtn=document.getElementById('themeBtn');\n  function setIcon(){ if(themeBtn){ themeBtn.textContent = root.getAttribute('data-theme')==='dark' ? '☀️' : '🌙'; } }\n  setIcon();\n  if(themeBtn){ themeBtn.addEventListener('click', function(){\n    var next = root.getAttribute('data-theme')==='dark' ? 'light' : 'dark';\n    root.setAttribute('data-theme', next);\n    try{ localStorage.setItem('bb-theme', next); }catch(e){}\n    setIcon();\n  }); }\n  var toast=document.getElementById('toast');\n  var tt=null;\n  function showToast(m){ if(!toast){return;} toast.textContent=m; toast.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){ toast.classList.remove('show'); },1800); }\n  var I18N = window.__I18N || {};\n  var shareBtn=document.getElementById('shareBtn');\n  if(shareBtn){ shareBtn.addEventListener('click', function(){\n    var url=location.href;\n    function done(){ showToast(I18N.copied||'copied'); }\n    if(navigator.share){ navigator.share({title:document.title,url:url}).catch(function(){}); return; }\n    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,done); return; }\n    done();\n  }); }\n  var boxes=[].slice.call(document.querySelectorAll('input[name=i]'));\n  var countEl=document.getElementById('selCount');\n  var zipBtn=document.getElementById('zipSel');\n  var toggleAll=document.getElementById('toggleAll');\n  function refresh(){\n    var n=0, k;\n    for(k=0;k<boxes.length;k++){\n      if(boxes[k].checked){ n++; }\n      var card=boxes[k].closest('.card'); if(card){ card.classList.toggle('sel', boxes[k].checked); }\n    }\n    if(countEl){ countEl.textContent=(I18N.selectedCount||'{n}').replace('{n}', n); countEl.classList.toggle('on', n>0); }\n    if(zipBtn){ zipBtn.disabled = n===0; }\n    if(toggleAll){ toggleAll.textContent = (n===boxes.length && boxes.length>0) ? (I18N.unselectAll||'Deselect') : (I18N.selectAll||'Select all'); }\n  }\n  for(var bi=0;bi<boxes.length;bi++){ boxes[bi].addEventListener('change', refresh); }\n  if(toggleAll){ toggleAll.addEventListener('click', function(){\n    var every = boxes.length>0;\n    for(var k=0;k<boxes.length;k++){ if(!boxes[k].checked){ every=false; break; } }\n    var target=!every;\n    for(var j=0;j<boxes.length;j++){ boxes[j].checked=target; }\n    refresh();\n  }); }\n  var search=document.getElementById('search');\n  var chips=[].slice.call(document.querySelectorAll('.chip[data-type]'));\n  var activeType='all';\n  function applyFilter(){\n    var q=search?search.value.toLowerCase():'';\n    [].slice.call(document.querySelectorAll('.card[data-type]')).forEach(function(card){\n      var nm=(card.getAttribute('data-name')||'').toLowerCase();\n      var tp=card.getAttribute('data-type')||'';\n      var ok=(activeType==='all'||tp===activeType)&&(!q||nm.indexOf(q)!==-1);\n      card.style.display=ok?'':'none';\n    });\n  }\n  if(search){ search.addEventListener('input', applyFilter); }\n  chips.forEach(function(c){ c.addEventListener('click', function(){\n    activeType=c.getAttribute('data-type');\n    chips.forEach(function(x){ x.classList.toggle('active', x===c); });\n    applyFilter();\n  }); });\n  var lb=document.getElementById('lightbox'), lbImg=document.getElementById('lightboxImg');\n  [].slice.call(document.querySelectorAll('img[data-full]')).forEach(function(im){\n    im.addEventListener('click', function(){ if(lb&&lbImg){ lbImg.src=im.getAttribute('data-full'); lb.classList.add('open'); } });\n  });\n  if(lb){ lb.addEventListener('click', function(){ lb.classList.remove('open'); if(lbImg){ lbImg.src=''; } }); }\n  document.addEventListener('keydown', function(e){ if(e.key==='Escape'&&lb){ lb.classList.remove('open'); } });\n  var form=document.getElementById('zipForm');\n  if(form&&zipBtn){ var orig=zipBtn.textContent;\n    form.addEventListener('submit', function(){ zipBtn.textContent=(I18N.preparing||'...'); setTimeout(function(){ zipBtn.textContent=orig; },4000); });\n  }\n  refresh();\n})();"; document.body.appendChild(s);
   }
   fetch(API + "/api/manage/" + encodeURIComponent(ref) + "?uid=" + encodeURIComponent(uid) + "&tok=" + encodeURIComponent(tok) + "&lang=" + lang)
     .then(function(r){ return r.json(); })
-    .then(function(d){ if (!d || !d.ok) { document.getElementById("app").innerHTML = '<div class="wrap"><div class="hero glass danger"><h1>🗑</h1><p class="note glass">' + esc((d && d.message) || "…") + '</p></div></div>'; return; } render(d); })
-    .catch(function(){ document.getElementById("app").innerHTML = '<div class="wrap"><div class="hero glass danger"><h1>🗑</h1></div></div>'; });
+    .then(function(d){ if (!d || !d.ok) { window.setTabIcon("🗑"); document.getElementById("app").innerHTML = '<div class="wrap"><div class="hero glass danger"><h1>🗑</h1><p class="note glass">' + esc((d && d.message) || "…") + '</p></div></div>'; return; } render(d); })
+    .catch(function(){ window.setTabIcon("🗑"); document.getElementById("app").innerHTML = '<div class="wrap"><div class="hero glass danger"><h1>🗑</h1></div></div>'; });
 })();
 </script>
 </body>
