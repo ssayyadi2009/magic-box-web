@@ -147,6 +147,85 @@ window.setTabIcon("⏳");
   function thumbUrl(code, i){ return API + "/thumb/" + encodeURIComponent(code) + "/" + i + "?lang=" + lang + (pw ? "&pw=" + encodeURIComponent(pw) : "") + ownerParams(); }
   function coverUrl(code){ return API + "/cover/" + encodeURIComponent(code) + "?lang=" + lang + (pw ? "&pw=" + encodeURIComponent(pw) : "") + ownerParams(); }
   function zipUrl(code, sel){ var u = API + "/box/" + encodeURIComponent(code) + "/zip?lang=" + lang + (pw ? "&pw=" + encodeURIComponent(pw) : ""); u += ownerParams(); if(sel && sel.length) u += "&i=" + sel.join(","); return u; }
+  // Intercept downloads so API errors remain human-readable on the box page.
+  var currentBox=null;
+  function checkedIndices(){return Array.prototype.slice.call(document.querySelectorAll('input[name="i"]:checked')).map(function(c){return Number(c.value);});}
+  function transferPanel(text){
+    var p=document.getElementById('telegramTransferPanel');
+    if(!p){p=document.createElement('div');p.id='telegramTransferPanel';p.className='glass';p.style.cssText='position:fixed;z-index:10000;bottom:16px;left:16px;right:16px;max-height:65vh;overflow:auto;padding:20px;border-radius:20px;box-shadow:0 8px 40px #0008';p.setAttribute('role','status');document.body.appendChild(p);}
+    p.replaceChildren();
+    var msg=document.createElement('p');msg.textContent=text;p.appendChild(msg);
+    var close=document.createElement('button');close.type='button';close.textContent=lang==='fa'?'بستن':'Close';close.className='chip';close.onclick=function(){p.remove();window.setTabIcon('📦');};p.appendChild(close);
+    return p;
+  }
+  async function offerTelegram(indices,message){
+    var snapshot=indices.slice();
+    var p=transferPanel(message || (lang==='fa'?'دریافت از وب ممکن نشد. فایل‌های انتخاب‌شده را می‌توانی در تلگرام دریافت کنی.':'Web download failed. Receive the selected files in Telegram instead.'));
+    var btn=document.createElement('button');btn.type='button';btn.className='dockbtn btn-primary';
+    btn.textContent=lang==='fa'?'📥 دریافت همین فایل‌ها در تلگرام':'📥 Receive these files in Telegram';p.appendChild(btn);
+    btn.onclick=async function(){
+      btn.disabled=true;window.setTabIcon('⏳');
+      try {
+        var r=await fetch(API+'/api/web-transfer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:ref,rids:snapshot.map(function(i){return String(currentBox.files[i].rid);}),password:pw,lang:lang})});
+        var d=await r.json();
+        if(!r.ok||!d.ok)throw new Error(d.message || (lang==='fa'?'درخواست معتبر نیست یا دسترسی جعبه تغییر کرده؛ صفحه را دوباره باز کن.':'Access changed or the request is invalid. Reopen the box.'));
+        var a=document.createElement('a');a.className='dockbtn btn-primary';a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';
+        a.textContent=lang==='fa'?'✈️ باز کردن ربات و دریافت '+d.count+' فایل':'✈️ Open bot and receive '+d.count+' files';
+        btn.replaceWith(a);
+        var note=document.createElement('p');note.textContent=lang==='fa'?'در تلگرام Start را بزن. فقط همین انتخاب ارسال می‌شود؛ ZIP جدید ساخته نمی‌شود. لینک ۱۵ دقیقه اعتبار دارد.':'Tap Start in Telegram. Only this selection will be sent, as individual files, not a new ZIP. Link valid for 15 minutes.';p.appendChild(note);
+      }catch(e){btn.disabled=false;var note=document.createElement('p');note.textContent=e.message;p.appendChild(note);}
+      finally{window.setTabIcon('📦');}
+    };
+  }
+  async function webDownload(indices,isZip){
+    if(!currentBox||!indices.length)return;
+    var snapshot=indices.slice();
+    var p=transferPanel(lang==='fa'?'⏳ در حال آماده‌سازی دانلود…':'⏳ Preparing download…');window.setTabIcon('⏳');
+    try{
+      var url=isZip?zipUrl(currentBox.meta.code,snapshot):fileUrl(currentBox.meta.code,snapshot[0],false);
+      var res=await fetch(url);
+      var type=res.headers.get('Content-Type')||'';
+      if(type.indexOf('application/json')>=0){
+        var err=await res.json();
+        var large=err.error==='telegram_file_too_large'||err.error==='zip_too_big';
+        if(!res.ok||!err.ok) {
+          if(large)throw new Error(lang==='fa'?'این فایل یا مجموعه برای دانلود وب بیش از حد بزرگ است؛ آن را در تلگرام دریافت کن.':'This file or selection is too large for web download. Receive it in Telegram.');
+          throw new Error(err.message || (lang==='fa'?'دانلود وب ممکن نشد؛ دریافت در تلگرام را امتحان کن.':'Web download failed. Try Telegram delivery.'));
+        }
+        throw new Error(lang==='fa'?'پاسخ دانلود فایل معتبر نبود.':'Invalid download response.');
+      }
+      if(!res.ok)throw new Error(lang==='fa'?'دانلود وب ممکن نشد؛ دریافت در تلگرام را امتحان کن.':'Web download failed. Try Telegram delivery.');
+      var blob=await res.blob();
+      var filename=isZip?(currentBox.meta.name||'box')+'.zip':(currentBox.files[snapshot[0]].file_name||'file');
+      var disposition=res.headers.get('Content-Disposition')||'';
+      var utf=disposition.match(/filename\*=UTF-8''([^;]+)/i);
+      if(utf){try{filename=decodeURIComponent(utf[1]);}catch(e){}}
+      var objectUrl=URL.createObjectURL(blob),a=document.createElement('a');a.href=objectUrl;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(objectUrl);},60000);
+      p.remove();
+    }catch(e){await offerTelegram(snapshot,e.message);}
+    finally{window.setTabIcon('📦');}
+  }
+  function wireWebTransfers(d){
+    currentBox=d;
+    var form=document.getElementById('zipForm');
+    if(form){form.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();var selected=checkedIndices();if(selected.length)webDownload(selected,true);},true);}
+    var all=document.getElementById('zipAll');
+    if(all)all.addEventListener('click',function(e){e.preventDefault();webDownload(d.files.map(function(_,i){return i;}),true);});
+    Array.prototype.forEach.call(document.querySelectorAll('.card'),function(card,i){
+      var dl=card.querySelector('a.dl');if(dl)dl.addEventListener('click',function(e){e.preventDefault();webDownload([i],false);});
+      card.querySelectorAll('video,audio').forEach(function(media){media.addEventListener('error',function(){
+        if(!card.querySelector('.telegram-media-fallback')&&!d.flags.webdl){
+          var btn=document.createElement('button');btn.type='button';btn.className='dl telegram-media-fallback';btn.textContent=lang==='fa'?'پخش نشد؟ 📥 دریافت در تلگرام':'Playback failed? 📥 Receive in Telegram';
+          btn.onclick=function(){var sel=checkedIndices();offerTelegram(sel.length?sel:[i],lang==='fa'?'این فایل ممکن است بزرگ باشد یا قالب آن در مرورگر پشتیبانی نشود. آن را در تلگرام دریافت کن.':'This file may be too large or use an unsupported format. Receive it in Telegram.');};card.appendChild(btn);
+        }
+      });});
+    });
+    if(!d.flags.webdl){
+      var btn=document.createElement('button');btn.type='button';btn.className='dockbtn btn-primary';btn.style.cssText='display:block;margin:20px auto;max-width:95%';btn.textContent=lang==='fa'?'📥 دریافت فایل‌های تیک‌خورده در تلگرام':'📥 Receive checked files in Telegram';
+      btn.onclick=function(){var ids=checkedIndices();if(!ids.length){transferPanel(lang==='fa'?'اول فایل‌های موردنظرت را تیک بزن.':'Select the files you want first.');return;}offerTelegram(ids,lang==='fa'?'فقط فایل‌های تیک‌خورده، جداگانه در تلگرام ارسال می‌شوند.':'Only checked files will be sent individually in Telegram.');};form.insertAdjacentElement('afterend',btn);
+    }
+  }
+
   function cardHtml(f, i, code, flags){
     var emoji = FILE_EMOJI[f.file_type] || "📄";
     var rawName = f.file_name || (f.file_type + " #" + (i+1));
@@ -157,7 +236,7 @@ window.setTabIcon("⏳");
     if (f.file_type === "photo") media = '<img class="shot" loading="lazy" src="' + inlineUrl + '" data-full="' + inlineUrl + '" alt="' + label + '">';
     else if (f.file_type === "video") { var poster = f.thumb && !flags.thumb ? ' poster="' + thumbUrl(code,i) + '"' : ""; media = flags.play ? "" : '<video controls preload="metadata" playsinline' + poster + ' src="' + inlineUrl + '"></video>'; }
     else if ((f.file_type === "audio" || f.file_type === "voice") && !flags.play) media = '<audio controls preload="metadata" src="' + inlineUrl + '"></audio>';
-    var pick = flags.zip ? "" : '<input type="checkbox" name="i" value="' + i + '">';
+    var pick = flags.zip && flags.webdl ? "" : '<input type="checkbox" name="i" value="' + i + '">';
     var dl = flags.webdl ? "" : '<a class="dl" href="' + dlUrl + '">⬇️ ' + esc(window.__I18N.download || "Download") + '</a>';
     return '<div class="card" style="animation-delay:' + Math.min(i,12)*45 + 'ms" data-type="' + f.file_type + '" data-name="' + esc(rawName.toLowerCase()) + '"><div class="card-top"><label class="pick">' + pick + '<span class="badge">' + emoji + '</span><span class="label">' + label + '</span></label></div>' + media + dl + '</div>';
   }
@@ -197,11 +276,12 @@ window.setTabIcon("⏳");
     // wire ZIP selective: form submits with i params (checkboxes named i) — native GET works cross-origin.
     var zf=document.getElementById("zipForm");
     if(zf && uid && tok) { [ ["uid",uid],["tok",tok] ].forEach(function(pair){var h=document.createElement("input");h.type="hidden";h.name=pair[0];h.value=pair[1];zf.appendChild(h);}); }
-    var s = document.createElement("script"); s.textContent = "\n(function(){\n  var root=document.documentElement;\n  var themeBtn=document.getElementById('themeBtn');\n  function setIcon(){ if(themeBtn){ themeBtn.textContent = root.getAttribute('data-theme')==='dark' ? '☀️' : '🌙'; } }\n  setIcon();\n  if(themeBtn){ themeBtn.addEventListener('click', function(){\n    var next = root.getAttribute('data-theme')==='dark' ? 'light' : 'dark';\n    root.setAttribute('data-theme', next);\n    try{ localStorage.setItem('bb-theme', next); }catch(e){}\n    setIcon();\n  }); }\n  var toast=document.getElementById('toast');\n  var tt=null;\n  function showToast(m){ if(!toast){return;} toast.textContent=m; toast.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){ toast.classList.remove('show'); },1800); }\n  var I18N = window.__I18N || {};\n  var shareBtn=document.getElementById('shareBtn');\n  if(shareBtn){ shareBtn.addEventListener('click', function(){\n    var url=location.href;\n    function done(){ showToast(I18N.copied||'copied'); }\n    if(navigator.share){ navigator.share({title:document.title,url:url}).catch(function(){}); return; }\n    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,done); return; }\n    done();\n  }); }\n  var boxes=[].slice.call(document.querySelectorAll('input[name=i]'));\n  var countEl=document.getElementById('selCount');\n  var zipBtn=document.getElementById('zipSel');\n  var toggleAll=document.getElementById('toggleAll');\n  function refresh(){\n    var n=0, k;\n    for(k=0;k<boxes.length;k++){\n      if(boxes[k].checked){ n++; }\n      var card=boxes[k].closest('.card'); if(card){ card.classList.toggle('sel', boxes[k].checked); }\n    }\n    if(countEl){ countEl.textContent=(I18N.selectedCount||'{n}').replace('{n}', n); countEl.classList.toggle('on', n>0); }\n    if(zipBtn){ zipBtn.disabled = n===0; }\n    if(toggleAll){ toggleAll.textContent = (n===boxes.length && boxes.length>0) ? (I18N.unselectAll||'Deselect') : (I18N.selectAll||'Select all'); }\n  }\n  for(var bi=0;bi<boxes.length;bi++){ boxes[bi].addEventListener('change', refresh); }\n  if(toggleAll){ toggleAll.addEventListener('click', function(){\n    var every = boxes.length>0;\n    for(var k=0;k<boxes.length;k++){ if(!boxes[k].checked){ every=false; break; } }\n    var target=!every;\n    for(var j=0;j<boxes.length;j++){ boxes[j].checked=target; }\n    refresh();\n  }); }\n  var search=document.getElementById('search');\n  var chips=[].slice.call(document.querySelectorAll('.chip[data-type]'));\n  var activeType='all';\n  function applyFilter(){\n    var q=search?search.value.toLowerCase():'';\n    [].slice.call(document.querySelectorAll('.card[data-type]')).forEach(function(card){\n      var nm=(card.getAttribute('data-name')||'').toLowerCase();\n      var tp=card.getAttribute('data-type')||'';\n      var ok=(activeType==='all'||tp===activeType)&&(!q||nm.indexOf(q)!==-1);\n      card.style.display=ok?'':'none';\n    });\n  }\n  if(search){ search.addEventListener('input', applyFilter); }\n  chips.forEach(function(c){ c.addEventListener('click', function(){\n    activeType=c.getAttribute('data-type');\n    chips.forEach(function(x){ x.classList.toggle('active', x===c); });\n    applyFilter();\n  }); });\n  var lb=document.getElementById('lightbox'), lbImg=document.getElementById('lightboxImg');\n  [].slice.call(document.querySelectorAll('img[data-full]')).forEach(function(im){\n    im.addEventListener('click', function(){ if(lb&&lbImg){ lbImg.src=im.getAttribute('data-full'); lb.classList.add('open'); } });\n  });\n  if(lb){ lb.addEventListener('click', function(){ lb.classList.remove('open'); if(lbImg){ lbImg.src=''; } }); }\n  document.addEventListener('keydown', function(e){ if(e.key==='Escape'&&lb){ lb.classList.remove('open'); } });\n  var form=document.getElementById('zipForm');\n  if(form&&zipBtn){ var orig=zipBtn.textContent;\n    form.addEventListener('submit', function(){ zipBtn.textContent=(I18N.preparing||'...'); setTimeout(function(){ zipBtn.textContent=orig; },4000); });\n  }\n  refresh();\n})();"; document.body.appendChild(s);
+    var s = document.createElement("script"); s.textContent = "\n(function(){\n  var root=document.documentElement;\n  var themeBtn=document.getElementById('themeBtn');\n  function setIcon(){ if(themeBtn){ themeBtn.textContent = root.getAttribute('data-theme')==='dark' ? '☀️' : '🌙'; } }\n  setIcon();\n  if(themeBtn){ themeBtn.addEventListener('click', function(){\n    var next = root.getAttribute('data-theme')==='dark' ? 'light' : 'dark';\n    root.setAttribute('data-theme', next);\n    try{ localStorage.setItem('bb-theme', next); }catch(e){}\n    setIcon();\n  }); }\n  var toast=document.getElementById('toast');\n  var tt=null;\n  function showToast(m){ if(!toast){return;} toast.textContent=m; toast.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){ toast.classList.remove('show'); },1800); }\n  var I18N = window.__I18N || {};\n  var shareBtn=document.getElementById('shareBtn');\n  if(shareBtn){ shareBtn.addEventListener('click', function(){\n    var url=location.href;\n    function done(){ showToast(I18N.copied||'copied'); }\n    if(navigator.share){ navigator.share({title:document.title,url:url}).catch(function(){}); return; }\n    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,done); return; }\n    done();\n  }); }\n  var boxes=[].slice.call(document.querySelectorAll('input[name=\"i\"]'));\n  var countEl=document.getElementById('selCount');\n  var zipBtn=document.getElementById('zipSel');\n  var toggleAll=document.getElementById('toggleAll');\n  function refresh(){\n    var n=0, k;\n    for(k=0;k<boxes.length;k++){\n      if(boxes[k].checked){ n++; }\n      var card=boxes[k].closest('.card'); if(card){ card.classList.toggle('sel', boxes[k].checked); }\n    }\n    if(countEl){ countEl.textContent=(I18N.selectedCount||'{n}').replace('{n}', n); countEl.classList.toggle('on', n>0); }\n    if(zipBtn){ zipBtn.disabled = n===0; }\n    if(toggleAll){ toggleAll.textContent = (n===boxes.length && boxes.length>0) ? (I18N.unselectAll||'Deselect') : (I18N.selectAll||'Select all'); }\n  }\n  for(var bi=0;bi<boxes.length;bi++){ boxes[bi].addEventListener('change', refresh); }\n  if(toggleAll){ toggleAll.addEventListener('click', function(){\n    var every = boxes.length>0;\n    for(var k=0;k<boxes.length;k++){ if(!boxes[k].checked){ every=false; break; } }\n    var target=!every;\n    for(var j=0;j<boxes.length;j++){ boxes[j].checked=target; }\n    refresh();\n  }); }\n  var search=document.getElementById('search');\n  var chips=[].slice.call(document.querySelectorAll('.chip[data-type]'));\n  var activeType='all';\n  function applyFilter(){\n    var q=search?search.value.toLowerCase():'';\n    [].slice.call(document.querySelectorAll('.card[data-type]')).forEach(function(card){\n      var nm=(card.getAttribute('data-name')||'').toLowerCase();\n      var tp=card.getAttribute('data-type')||'';\n      var ok=(activeType==='all'||tp===activeType)&&(!q||nm.indexOf(q)!==-1);\n      card.style.display=ok?'':'none';\n    });\n  }\n  if(search){ search.addEventListener('input', applyFilter); }\n  chips.forEach(function(c){ c.addEventListener('click', function(){\n    activeType=c.getAttribute('data-type');\n    chips.forEach(function(x){ x.classList.toggle('active', x===c); });\n    applyFilter();\n  }); });\n  var lb=document.getElementById('lightbox'), lbImg=document.getElementById('lightboxImg');\n  [].slice.call(document.querySelectorAll('img[data-full]')).forEach(function(im){\n    im.addEventListener('click', function(){ if(lb&&lbImg){ lbImg.src=im.getAttribute('data-full'); lb.classList.add('open'); } });\n  });\n  if(lb){ lb.addEventListener('click', function(){ lb.classList.remove('open'); if(lbImg){ lbImg.src=''; } }); }\n  document.addEventListener('keydown', function(e){ if(e.key==='Escape'&&lb){ lb.classList.remove('open'); } });\n  var form=document.getElementById('zipForm');\n  if(form&&zipBtn){ var orig=zipBtn.textContent;\n    form.addEventListener('submit', function(){ zipBtn.textContent=(I18N.preparing||'...'); setTimeout(function(){ zipBtn.textContent=orig; },4000); });\n  }\n  refresh();\n})();"; document.body.appendChild(s);
+    wireWebTransfers(d);
   }
-  function showMsg(msg){
-    window.setTabIcon("📦");
-    document.getElementById("app").innerHTML = '<div class="wrap"><div class="hero glass"><h1>📦</h1><p class="note glass">' + esc(msg) + '</p></div></div>';
+  function showMsg(msg, waiting){
+    window.setTabIcon(waiting ? "⏳" : "📦");
+    document.getElementById("app").innerHTML = '<div class="wrap"><div class="hero glass"><h1>' + (waiting ? '⏳' : '📦') + '</h1><p class="note glass">' + esc(msg) + '</p></div></div>';
   }
   function showPw(msg){
     window.setTabIcon("📦");
@@ -222,11 +302,11 @@ window.setTabIcon("⏳");
     .then(function(d){
       if (!d) return showMsg("…");
       if (d.locked) return showPw(d.message);
-      if (!d.ok) return showMsg(d.message || "…");
+      if (!d.ok) return showMsg(d.message || "…",d.error === "not_yet_active");
       render(d);
     })
     .catch(function(){ showMsg(lang==="fa"?"خطا در بارگذاری — دوباره امتحان کن":"Load error — try again"); });
 })();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a641c8873f7c58a8',t:'MTc5NjI5MjY0NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a641c8873f7c58a8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
