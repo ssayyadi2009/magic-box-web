@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>📦 کنسول مادر — جعبه جادویی</title>
+<script>(function(){var t=null;try{t=localStorage.getItem('bb-theme')}catch(e){}if(!t){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}document.documentElement.setAttribute('data-theme',t)})()</script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  :root{
+    --text:#141b26;--muted:#5a6575;
+    --grad:linear-gradient(135deg,#7c5cff,#3390ec);--grad2:linear-gradient(135deg,#3390ec,#00d4a6);--dgr:linear-gradient(135deg,#ff5f6d,#ff2f4f);
+    --card:rgba(255,255,255,.72);--chip:rgba(255,255,255,.6);--card-border:rgba(255,255,255,.7);--line:rgba(20,27,38,.08);
+    --shadow:0 8px 30px rgba(31,45,90,.10);--bg:#eef1f8;
+    --mesh:none;
+  }
+  :root[data-theme=dark]{
+    --text:#e7ecf5;--muted:#9aa7bd;
+    --card:rgba(20,26,42,.72);--chip:rgba(28,36,58,.6);--card-border:rgba(90,110,160,.22);--line:rgba(255,255,255,.08);
+    --shadow:0 10px 34px rgba(0,0,0,.4);--bg:#0b1020;
+    --mesh:none;
+  }
+  body{min-height:100vh;background:var(--bg);color:var(--text);background-image:var(--mesh);background-attachment:fixed}
+  a{color:inherit}
+  .aurora{display:none}
+  .aurora span{display:none}
+  .a1{width:340px;height:340px;background:#cdbcff;top:-80px;right:-60px}
+  .a2{width:300px;height:300px;background:#a8dcff;bottom:-70px;left:-50px;animation-delay:-5s}
+  .a3{width:220px;height:220px;background:#aef5dd;top:40%;left:60%;animation-delay:-9s}
+  @keyframes fl{to{transform:translate(40px,30px) scale(1.12)}}
+  .glass{background:var(--card);border:1px solid var(--card-border);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+  .wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:14px 14px 60px;width:calc(100% - 12px)}
+  /* ===== تاپ‌بار دمو ===== */
+  .topbar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:18px;padding:12px 16px;width:min(960px,calc(100% - 12px));margin:14px auto 0}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:17px;text-decoration:none}
+  .brand .logo{width:36px;height:36px;border-radius:11px;background:var(--grad);display:grid;place-items:center;font-size:19px;box-shadow:0 6px 18px rgba(108,92,231,.4)}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .iconbtn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--chip);display:grid;place-items:center;font-size:16px;cursor:pointer;transition:.2s}
+  .iconbtn:hover{transform:translateY(-2px)}
+  /* ===== تب‌ها (دمو) ===== */
+  .ptabs{position:sticky;top:10px;z-index:9;display:flex;gap:8px;overflow-x:auto;border-radius:16px;padding:8px;margin:12px auto 0;width:min(960px,calc(100% - 12px));scrollbar-width:none}
+  .ptabs::-webkit-scrollbar{display:none}
+  .ptab{flex:0 0 auto;padding:9px 15px;border-radius:12px;font-size:13.5px;font-weight:800;color:var(--muted);border:1px solid transparent;transition:.2s;white-space:nowrap;text-decoration:none;display:inline-block}
+  .ptab:hover{color:var(--text);transform:translateY(-2px);background:var(--chip)}
+  .ptab.on{background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(108,92,231,.45);animation:tabPop .3s both}
+  @keyframes tabPop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+  /* ===== کارت‌ها ===== */
+  .pcard{border-radius:18px;padding:16px;margin:14px 0;animation:fadeUp .35s both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .pcard h3{font-size:15.5px;margin-bottom:10px}
+  .hint{font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.9;margin-top:8px}
+  .sec-t{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .sec-t h3{margin:0}
+  .nm{font-weight:800;font-size:13px}
+  .sub{font-size:11.5px;color:var(--muted);font-weight:700}
+  .kmono{font-family:ui-monospace,monospace;font-size:11.5px;direction:ltr;unicode-bidi:embed;background:var(--chip);border:1px solid var(--line);border-radius:7px;padding:1px 6px}
+  .mini{font-size:11px;color:var(--muted);font-weight:800}
+  .foot{text-align:center;font-size:11px;color:var(--muted);margin-top:20px;font-weight:700}
+  /* ===== دکمه‌ها (دمو) ===== */
+  .pbtn{display:inline-flex;align-items:center;gap:5px;border:none;border-radius:11px;padding:8px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;text-decoration:none;background:var(--chip);color:var(--text);border:1px solid var(--line);transition:.2s}
+  .pbtn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(20,24,60,.12)}
+  .pbtn:active{transform:scale(.94)}
+  .pbtn.pri{background:var(--grad);color:#fff;border-color:transparent}
+  .pbtn.syn{background:var(--grad2);color:#fff;border-color:transparent}
+  .pbtn.dgr{background:var(--dgr);color:#fff;border-color:transparent}
+  .pbtn.sm{padding:5px 9px;font-size:11px;border-radius:9px}
+  /* ===== ردیف‌ها/لیست ===== */
+  .pl{border-radius:16px;overflow:hidden}
+  .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.35);flex-wrap:wrap}
+  :root[data-theme=dark] .prow{background:rgba(255,255,255,.03)}
+  .prow:last-child{border-bottom:none}
+  /* ===== آمار ===== */
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px;margin:12px 0}
+  .stat{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:16px;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.55));border:1px solid var(--card-border);position:relative;overflow:hidden}
+  :root[data-theme=dark] .stat{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03))}
+  .stat::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-70%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 4.5s infinite}
+  @keyframes shine{0%,60%{left:-70%}100%{left:130%}}
+  .stat-i{font-size:19px}
+  .stat-n{font-size:23px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+  .stat-l{font-size:11.5px;color:var(--muted);font-weight:700}
+  .bars{width:100%;height:auto;display:block}
+  .bars .bar{transform-box:fill-box;transform-origin:bottom;animation:barUp .7s cubic-bezier(.2,.85,.25,1) both}
+  @keyframes barUp{from{transform:scaleY(0)}}
+  .bars .bl{fill:var(--muted);font-size:10.5px;font-weight:700;text-anchor:middle;animation:blIn .45s ease both}
+  @keyframes blIn{from{opacity:0}}
+  .donut-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .donut{--p:0;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c,#7c5cff) calc(var(--p)*1%),var(--line) 0);transition:--p .8s;position:relative}
+  .donut::before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--card)}
+  .donut span{position:relative;font-weight:900;font-size:17px}
+  .donut-l{font-size:11.5px;color:var(--muted);font-weight:800;text-align:center}
+  .trend{font-size:11px;font-weight:900;padding:3px 9px;border-radius:99px}
+  .trend.up{background:rgba(0,212,166,.16);color:#059669}
+  .trend.down{background:rgba(255,95,109,.14);color:#e11d48}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media(max-width:720px){.two{grid-template-columns:1fr}}
+  /* ===== بج/فلش ===== */
+  .bd{border-radius:99px;padding:4px 11px;font-size:11px;font-weight:800;white-space:nowrap}
+  .bd.ok{background:#d1fae5;color:#047857}
+  .bd.warn{background:#fef3c7;color:#92400e}
+  .bd.err{background:#fee2e2;color:#b91c1c}
+  .bd.info{background:#dbeafe;color:#1d4ed8}
+  .bd.dim{background:var(--chip);color:var(--muted)}
+  :root[data-theme=dark] .bd.ok{background:rgba(0,212,166,.2);color:#2fe0b8}
+  :root[data-theme=dark] .bd.warn{background:rgba(255,193,77,.18);color:#ffd166}
+  :root[data-theme=dark] .bd.err{background:rgba(255,95,109,.2);color:#ff8fa3}
+  :root[data-theme=dark] .bd.info{background:rgba(51,144,236,.22);color:#7db4ff}
+  .badge{font-size:10.5px;font-weight:800;padding:5px 11px;border-radius:99px;background:var(--chip);border:1px solid var(--line);color:var(--muted)}
+  .flash{position:relative;border-radius:14px;padding:11px 14px;font-size:12.5px;font-weight:800;margin:14px 0;animation:fadeUp .3s both;line-height:1.9}
+  .flash.ok{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0}
+  .flash.err{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
+  .fx{position:absolute;top:7px;left:9px;border:none;background:transparent;color:inherit;font-size:13px;cursor:pointer;opacity:.6}
+  .fx:hover{opacity:1}
+  /* ===== فرم ===== */
+  .pf{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+  .pf input[type=text],.pf input[type=number],.pf textarea,.pf select,.pcard input[type=text],.pcard textarea,.txt{width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(20,27,38,.12);background:rgba(255,255,255,.85);color:#141b26;font:inherit;font-size:13px;outline:none;transition:.2s}
+  :root[data-theme=dark] .pf input[type=text],:root[data-theme=dark] .pf input[type=number],:root[data-theme=dark] .pf textarea,:root[data-theme=dark] .pf select,:root[data-theme=dark] .pcard input[type=text],:root[data-theme=dark] .pcard textarea,:root[data-theme=dark] .txt{background:rgba(255,255,255,.06);color:var(--text);border-color:var(--line)}
+  .pf input:focus,.pf textarea:focus,.pcard input:focus,.txt:focus{border-color:#7c5cff;box-shadow:0 0 0 3px rgba(124,92,255,.18)}
+  .pf textarea,.pcard textarea{min-height:74px;resize:vertical}
+  /* ===== سوئیچ‌های ماسک (msw) ===== */
+  .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:9px;margin-top:8px}
+  .msw{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:12.5px;font-weight:800;transition:all .2s;position:relative}
+  .msw input{display:none}
+  .msw .mi{font-size:16px}
+  .msw .mk{margin-inline-start:auto;width:30px;height:17px;border-radius:99px;background:var(--card);border:1px solid var(--line);position:relative;transition:all .25s;flex:0 0 auto}
+  .msw .mk::after{content:"";position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:var(--muted);transition:all .25s}
+  .msw:hover{transform:translateY(-2px)}
+  .msw:has(input:checked){border-color:#ff5f6d;background:rgba(255,95,109,.08)}
+  .msw:has(input:checked) .mk{background:linear-gradient(135deg,#ff5f6d,#ff8f5f);border-color:transparent}
+  .msw:has(input:checked) .mk::after{transform:translateX(-12px);background:#fff}
+  /* ===== گروه فیچر (دمو) ===== */
+  .fgroup{margin-bottom:13px}
+  .fgroup .gt{font-size:12px;font-weight:900;color:var(--muted);margin-bottom:7px;display:flex;gap:5px;align-items:center}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .fchip{padding:6px 11px;border-radius:99px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid rgba(20,27,38,.1);background:rgba(255,255,255,.8);color:var(--text);transition:.2s;user-select:none;display:inline-block}
+  :root[data-theme=dark] .fchip{background:rgba(255,255,255,.08);color:var(--text);border-color:var(--line)}
+  .fchip:hover{transform:translateY(-2px)}
+  .fchip.off{background:rgba(20,27,38,.05);color:var(--muted);text-decoration:line-through;opacity:.65}
+  :root[data-theme=dark] .fchip.off{background:rgba(255,255,255,.03)}
+  .fchip.mom{box-shadow:0 0 0 2px rgba(124,92,255,.35)}
+  /* ===== ماتریس (دمو — سطح فیچر) ===== */
+  .mrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(20,27,38,.05);flex-wrap:wrap}
+  :root[data-theme=dark] .mrow{border-color:var(--line)}
+  .mrow:last-child{border:none}
+  .mname{flex:1 1 150px;font-size:13px;font-weight:800}
+  .mtl{display:flex;gap:6px;flex-wrap:wrap}
+  .mtl .fchip,.mtl .mbt{padding:5px 10px;font-size:11px}
+  .mbt{border-radius:99px;font-weight:800;cursor:pointer;border:1px solid rgba(20,27,38,.1);background:rgba(255,255,255,.8);color:var(--text);transition:.2s;user-select:none;font-family:inherit}
+  :root[data-theme=dark] .mbt{background:rgba(255,255,255,.08);border-color:var(--line)}
+  .mbt:hover{transform:translateY(-2px)}
+  .mbt.off{background:rgba(20,27,38,.05);color:var(--muted);text-decoration:line-through;opacity:.6}
+  .mbt.mom{background:var(--grad);color:#fff;border-color:transparent}
+  .mbt.mom.off{background:rgba(20,27,38,.06);color:var(--muted)}
+  .rowLocked .mtl .mbt:not(.mom){opacity:.35;pointer-events:none}
+  .lockNote{font-size:10.5px;color:#b91c1c;font-weight:800;display:none}
+  .rowLocked .lockNote{display:block}
+  /* ===== جاب برودکست (دمو) ===== */
+  .job{border-radius:14px;padding:12px;background:rgba(255,255,255,.8);border:1px solid var(--card-border);margin-bottom:10px}
+  :root[data-theme=dark] .job{background:rgba(255,255,255,.05)}
+  .jhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:900;margin-bottom:6px}
+  .jsub{font-size:11.5px;color:var(--muted);margin-top:5px;font-weight:700}
+  .prog{height:8px;border-radius:99px;background:rgba(20,27,38,.08);overflow:hidden}
+  :root[data-theme=dark] .prog{background:rgba(255,255,255,.08)}
+  .prog i{display:block;height:100%;background:var(--grad2);border-radius:99px;transition:width 1s linear}
+  /* ===== جدول مقایسه (دمو) ===== */
+  .cmpwrap{overflow-x:auto;scrollbar-width:none}
+  .cmp{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+  .cmp th{font-size:11.5px;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .cmp td{padding:9px 10px;border-bottom:1px solid rgba(20,27,38,.05)}
+  :root[data-theme=dark] .cmp td{border-color:var(--line)}
+  .cmp tr:last-child td{border:none}
+  .bar{height:7px;border-radius:99px;background:rgba(20,27,38,.08);overflow:hidden;min-width:70px}
+  :root[data-theme=dark] .bar{background:rgba(255,255,255,.08)}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+  /* ===== کارت بات (دمو) ===== */
+  .bots{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  .bot{background:linear-gradient(165deg,rgba(255,255,255,.9),rgba(255,255,255,.6));border:1px solid var(--card-border);border-radius:18px;padding:14px;transition:.25s;position:relative}
+  :root[data-theme=dark] .bot{background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.03))}
+  .bot:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(31,45,90,.14)}
+  .bot.off{filter:saturate(.4);opacity:.75}
+  .bhead{display:flex;align-items:center;gap:10px}
+  .avatar{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;color:#fff;font-weight:900;flex:0 0 auto}
+  .bname{font-weight:900;font-size:14.5px}
+  .buser{font-size:11.5px;color:var(--muted);direction:ltr;text-align:right}
+  .bstatus{position:absolute;top:12px;left:12px;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:99px;white-space:nowrap}
+  .bstatus.ok{background:#d1fae5;color:#047857}
+  .bstatus.stopped{background:#fee2e2;color:#b91c1c}
+  .bstatus.contractSoon{background:#fef3c7;color:#92400e}
+  :root[data-theme=dark] .bstatus.ok{background:rgba(0,212,166,.2);color:#2fe0b8}
+  :root[data-theme=dark] .bstatus.stopped{background:rgba(255,95,109,.2);color:#ff8fa3}
+  :root[data-theme=dark] .bstatus.contractSoon{background:rgba(255,193,77,.18);color:#ffd166}
+  .bstats{display:flex;gap:12px;margin:11px 0;font-size:12px;color:var(--muted);font-weight:700;flex-wrap:wrap}
+  .bstats b{color:var(--text);font-size:14px;display:block}
+  .bactions{display:flex;gap:7px;flex-wrap:wrap}
+  .addBot{border:2px dashed rgba(108,92,231,.45);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:9px;background:rgba(124,92,255,.06)}
+  .note{border-radius:13px;padding:10px 12px;font-size:12.5px;line-height:1.9;font-weight:700}
+  .n-ok{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0}
+  .n-info{background:#e0e7ff;color:#3730a3;border:1px solid #c7d2fe}
+  .mmx{display:inline}
+  .mxs{overflow-x:auto;scrollbar-width:none;max-width:100%}
+  .mxt{border-collapse:separate;border-spacing:5px 4px;min-width:100%}
+  .mxt th{font-size:14px;padding:2px;text-align:center;font-weight:500}
+  .mxt td{padding:0;text-align:center}
+  .mx{border:1px solid var(--line);background:var(--chip);border-radius:9px;min-width:31px;padding:5px 0;font-size:12px;font-weight:900;cursor:pointer;transition:all .18s;color:var(--muted)}
+  .mx.on{background:rgba(0,212,166,.18);color:#0aa88c;border-color:rgba(0,212,166,.4)}
+  .mx.off{background:rgba(255,95,109,.12);color:#e0485c;border-color:rgba(255,95,109,.32)}
+  .up{color:#059669}.dwn{color:#e11d48}
+  .shake{animation:shk .4s}
+  @keyframes shk{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+  .cnt{direction:ltr}
+
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  :root{--text:#141b26;--muted:#5a6575;--grad:linear-gradient(135deg,#3390ec,#00d4a6);--dgr:linear-gradient(135deg,#ff5f6d,#ff2f4f);--card:rgba(255,255,255,.72);--chip:rgba(255,255,255,.6);--bd:rgba(255,255,255,.7);--shadow:0 8px 30px rgba(31,45,90,.10);--acc:#3390ec}
+  body{min-height:100vh;color:var(--text);background:#eef4fa;background-image:none;background-attachment:fixed}
+  .aurora{display:none}
+  .aurora span{display:none}
+  .a1{width:320px;height:320px;background:#a8dcff;top:-70px;right:-60px}
+  .a2{width:280px;height:280px;background:#aef5dd;bottom:-60px;left:-50px;animation-delay:-6s}
+  @keyframes fl{to{transform:translate(36px,26px) scale(1.1)}}
+  .wrap{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:18px 14px 60px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px 16px;backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px}
+  .brand .logo{width:38px;height:38px;border-radius:12px;background:var(--grad);display:grid;place-items:center;font-size:20px;box-shadow:0 6px 18px rgba(51,144,236,.4)}
+  .bsub{font-size:11px;color:var(--muted);direction:ltr}
+  .badges{display:flex;gap:6px;flex-wrap:wrap}
+  .badge{font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap}
+  .b-ok{background:#d1fae5;color:#047857}.b-info{background:#dbeafe;color:#1d4ed8}.b-warn{background:#fef3c7;color:#92400e}.b-err{background:#fee2e2;color:#b91c1c}.b-mom{background:#ede9fe;color:#5b21b6}
+  .tabs{position:sticky;top:10px;z-index:9;display:flex;gap:8px;overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:8px;margin-top:12px;backdrop-filter:blur(14px);scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;padding:9px 15px;border-radius:12px;font-size:13.5px;font-weight:800;color:var(--muted);transition:.2s;white-space:nowrap;text-decoration:none;cursor:pointer}
+  .tab:hover{color:var(--text);transform:translateY(-2px);background:var(--chip)}
+  .tab.on{background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(51,144,236,.45)}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;backdrop-filter:blur(14px);box-shadow:var(--shadow);margin-bottom:14px}
+  .card h3{font-size:15.5px;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+  .hint{font-size:12px;color:var(--muted);line-height:1.9;margin-top:8px}
+  .grid{display:grid;gap:12px}
+  .g4{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .stat{border-radius:16px;padding:14px;background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,.55));border:1px solid var(--bd);position:relative;overflow:hidden}
+  .stat::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-70%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:shine 4.5s infinite}
+  @keyframes shine{0%,60%{left:-70%}100%{left:130%}}
+  .stat .v{font-size:22px;font-weight:900;margin-top:4px}
+  .stat .l{font-size:12px;color:var(--muted);font-weight:700}
+  .stat .d{font-size:11px;margin-top:3px;font-weight:800}
+  .up{color:#059669}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{font-size:11.5px;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:1px solid rgba(20,27,38,.08)}
+  td{padding:9px 10px;border-bottom:1px solid rgba(20,27,38,.05)}
+  tr:last-child td{border:none}
+  .kmono{font-family:ui-monospace,Menlo,monospace;background:rgba(51,144,236,.1);padding:2px 8px;border-radius:7px;font-weight:700;font-size:12px;direction:ltr;display:inline-block;cursor:pointer}
+  .btn{border:none;border-radius:11px;padding:8px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;color:var(--text);background:var(--chip);border:1px solid rgba(20,27,38,.08);transition:.2s;text-decoration:none;display:inline-block}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(20,24,60,.12)}
+  .btn:active{transform:scale(.94)}
+  .btn.pri{background:var(--grad);color:#fff;border-color:transparent}
+  .btn.dgr{background:var(--dgr);color:#fff;border-color:transparent}
+  .btn.sm{padding:5px 9px;font-size:11px;border-radius:9px}
+  .txt{width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(20,27,38,.12);background:rgba(255,255,255,.85);font:inherit;font-size:13px;outline:none;transition:.2s;color:var(--text)}
+  .txt:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(51,144,236,.18)}
+  textarea.txt{min-height:74px;resize:vertical}
+  select.txt{width:auto}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;align-items:center}
+  .col{display:flex;flex-direction:column;gap:9px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .fchip{padding:6px 11px;border-radius:99px;font-size:12px;font-weight:800;border:1px solid rgba(20,27,38,.1);background:rgba(255,255,255,.8)}
+  .fchip.lock{background:rgba(20,27,38,.05);color:var(--muted);opacity:.7;border-style:dashed}
+  .job{border-radius:14px;padding:12px;background:rgba(255,255,255,.8);border:1px solid var(--bd);margin-bottom:10px}
+  .jhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:900;margin-bottom:6px}
+  .prog{height:8px;border-radius:99px;background:rgba(20,27,38,.08);overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width 1s linear}
+  .jsub{font-size:11.5px;color:var(--muted);margin-top:5px;font-weight:700}
+  .usr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(20,27,38,.05);font-size:13px}
+  .usr:last-child{border:none}
+  .uava{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;flex:0 0 auto}
+  .copied{background:#d1fae5!important;color:#047857!important}
+  .flash{border-radius:14px;padding:11px 14px;font-size:13px;font-weight:800;margin:12px 0;backdrop-filter:blur(10px)}
+  .flash.ok{background:#d1fae5;color:#047857;border:1px solid #a7f3d0}
+  .flash.err{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
+  .empty{color:var(--muted);font-size:12.5px;text-align:center;padding:14px 4px}
+  /* 🌙 فاز ۳۷ — دارک‌مود مستقل پنل هر بات بچه */
+  :root[data-theme=dark]{--text:#e7ecf5;--muted:#9aa7bd;--card:rgba(20,26,42,.76);--chip:rgba(28,36,58,.72);--bd:rgba(90,110,160,.28);--shadow:0 10px 34px rgba(0,0,0,.42);--acc:#64a7ff}
+  :root[data-theme=dark] body{background:#0b1020;color:var(--text);background-image:none}
+  :root[data-theme=dark] .stat,:root[data-theme=dark] .job{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.035))}
+  :root[data-theme=dark] th,:root[data-theme=dark] td,:root[data-theme=dark] .usr{border-color:rgba(255,255,255,.08)}
+  :root[data-theme=dark] .btn,:root[data-theme=dark] .txt{border-color:rgba(255,255,255,.10);background:var(--chip);color:var(--text)}
+  :root[data-theme=dark] .b-ok{background:rgba(0,212,166,.2);color:#2fe0b8}:root[data-theme=dark] .b-info{background:rgba(51,144,236,.22);color:#7db4ff}:root[data-theme=dark] .b-warn{background:rgba(255,193,77,.18);color:#ffd166}:root[data-theme=dark] .b-err{background:rgba(255,95,109,.2);color:#ff8fa3}:root[data-theme=dark] .b-mom{background:rgba(124,92,255,.2);color:#c4b5fd}
+
+  .login-wrap{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+  .login-card{width:min(380px,100%);border-radius:26px;padding:30px 24px 24px;text-align:center;animation:cardIn .5s both;position:relative;overflow:hidden}
+  .login-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad);opacity:.6}
+  .lock-logo{width:64px;height:64px;margin:0 auto 14px;border-radius:22px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 24px rgba(108,92,231,.45);animation:logoPulse 3.2s ease-in-out infinite}
+  .login-card h1{margin:0 0 6px;font-size:20px;font-weight:800}
+  .login-card .hint{margin-bottom:18px}
+  .pw-box{position:relative}
+  .pw-box input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:13px 42px 13px 14px;border-radius:14px;border:1px solid var(--card-border);background:var(--input);color:var(--text);outline:none;letter-spacing:1px;transition:box-shadow .2s,border-color .2s}
+  .pw-box input:focus{box-shadow:var(--glow);border-color:rgba(124,92,255,.55)}
+  .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:17px;cursor:pointer;opacity:.7;padding:6px}
+  .login-btn{margin-top:10px;border:none;border-radius:14px;padding:13px;font:inherit;font-size:15px;font-weight:800;color:#fff;background:var(--grad);cursor:pointer;box-shadow:0 6px 18px rgba(108,92,231,.4);transition:transform .15s}
+  .login-btn:hover{transform:translateY(-2px)}
+  .login-btn:active{transform:scale(.97)}
+  .login-err{display:none;margin-top:12px;border-radius:14px;padding:11px 14px;font-size:13px;font-weight:800;background:rgba(255,95,109,.12);border:1px solid rgba(255,95,109,.4);color:#e0485c}
+  :root[data-theme=dark] .login-err{color:#ff8095}
+  .login-err.on{display:block;animation:shakeX .5s both}
+  .login-ok{display:none;margin-top:12px;border-radius:14px;padding:11px 14px;font-size:13px;font-weight:800;background:rgba(0,212,166,.15);border:1px solid rgba(0,212,166,.4);color:#0aa88c}
+  :root[data-theme=dark] .login-ok{color:#2fe0b8}
+  .login-ok.on{display:block;animation:fadeDown .4s both}
+  @keyframes shakeX{0%,100%{transform:translateX(0)}18%{transform:translateX(-9px)}36%{transform:translateX(9px)}54%{transform:translateX(-6px)}72%{transform:translateX(6px)}90%{transform:translateX(-3px)}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+<div id="app"></div>
+<script>
+(function(){
+  var API=(window.APP&&window.APP.API_BASE)||"";
+  var PANEL_FLASH={
+  oknewp: ["ok", "✅ بخش جدید ساخته شد"],
+  delp: ["ok", "🗑 بخش با همه‌ی محتواش حذف شد"],
+  gateok: ["ok", "✅ کانال/گروه اضافه شد"],
+  gatebad: ["err", "⚠️ چت پیدا نشد! @یوزرنیم عمومی یا آیدی عددی درست بفرست — برای خصوصی‌ها باید اون‌جا ادمین باشم"],
+  gatedel: ["ok", "🗑 جوین حذف شد"],
+  admok: ["ok", "✅ ادمین اضافه و فعال شد"],
+  admpen: ["warn", "⏳ ثبت شد — چون جای دیگه هم عضو بود، «در انتظار رأی تیم» موند (اگه لازم بود رأی‌گیری به اعضا DM شد 🗳)"],
+  admnodm: ["warn", "✅ ادمین اضافه و فعال شد ولی ⚠️ بهش نتونستم پیام بدم — بگو اول ربات رو /start کنه"],
+  admbad: ["err", "⚠️ کاربر پیدا نشد! @یوزرنیم یا آیدی عددی درست — تشخیص @ نیاز به استارت طرف داره"],
+  admdel: ["ok", "🗑 ادمین حذف شد"],
+  durok: ["ok", "📜 قرارداد به‌روز شد"],
+  syncok: ["ok", "⏱ قرارداد با تیم هم‌زمان شد — DM هم بهش رفت"],
+  synone: ["err", "⚠️ بقیه‌ی تیم قرارداد زمان‌دار ندارن — اول برای یکی‌شون قرارداد بذار"],
+  durgone: ["err", "⚠️ این ادمین دیگه توی بخش نیست"],
+  bcnew: ["ok", "📣 برودکست شروع شد! پیشرفتش رو همین‌جا می‌بینی"],
+  maskok: ["ok", "🎛 ماسک قابلیت‌ها ذخیره شد — از همین لحظه زنده اعماله"],
+  bcbusy: ["err", "⚠️ یه برودکست دیگه در حال اجراست — اول صبر کن تموم شه"],
+  bcempty: ["err", "⚠️ متن برودکست خالیه"],
+  bcspec: ["err", "⚠️ برای «افراد خاص» هیچ آیدی/یوزرنیم معتبری پیدا نشد (@یوزرنیم فقط وقتی جواب می‌ده که طرف قبلاً ربات رو دیده باشه)"],
+  bccancel: ["ok", "⛔ برودکست لغو شد"],
+  bccancelall: ["ok", "⛔ همه‌ی برودکست‌های در حال اجرا لغو شدن"],
+  bccnone: ["err", "⚠️ برودکست فعالی برای لغو پیدا نشد"],
+  bcbno: ["err", "⚠️ هنوز هیچ بات فعالی (و ادمینی براش) نداری — اول از تب «🤖 بات‌ها» وصلش کن"],
+  banok: ["ok", "🚫 {n} کاربر برای این بات بن شد"],
+  banremoved: ["ok", "✅ کاربر از لیست بن خارج شد"],
+  bannoids: ["err", "⚠️ هیچ آیدی معتبر یا کاربر شناخته‌شده‌ای پیدا نشد"],
+  mtgl: ["ok", "🎛 سوئیچ قابلیت عوض شد"],
+  bcbotsel: ["err", "🎯 هیچ باتی تیک نخورده — حداقل یه بات رو انتخاب کن"],
+  bcs0: ["err", "⚠️ بات‌های انتخابی هنوز هیچ کاربری ندارن"],
+  bok: ["ok", "🤖 بات وصل شد و وبهوکش اتومات ست شد ✅"],
+  btoken: ["err", "⚠️ توکن نامعتبره — از BotFather دقیق کپی کن"],
+  bdupe: ["err", "⚠️ این توکن قبلاً وصل شده"],
+  btgl: ["ok", "✅ وضعیت بات عوض شد"],
+  bdel: ["ok", "🗑 بات قطع شد"],
+  bset: ["ok", "💾 تنظیمات بات ذخیره شد"],
+  bctr: ["ok", "🗓 قرارداد ست شد (به ادمین بات خبر رفت 📜)"],
+  bfgate: ["ok", "✅ {n} کانال/گروه به جوین اجباری بات اضافه شد"],
+  bfgatedel: ["ok", "🗑 کانال حذف شد"],
+  // 🔐 فاز ۳۱ — گیت ورودی بات
+  efjok: ["ok", "✅ کانال/گروه به گیتِ ورودی اضافه شد — یادت نره گیت رو ▶️ فعال کنی"],
+  efjdel: ["ok", "🗑 از گیت ورودی حذف شد"],
+  efjnone: ["err", "⚠️ موردی برای حذف پیدا نشد"],
+  efjempty: ["err", "⚠️ اول حداقل یه کانال/گروه به گیت اضافه کن"],
+  efjon: ["ok", "🔐 گیت ورودی فعال شد — از الان همه‌ی کاربرا باید اول عضو بشن"],
+  efjownon: ["ok", "🧪 معافیتِ خودت برداشته شد — از الان گیت‌ها برای تو هم اعمال می‌شن (برای تست)"],
+  efjownoff: ["ok", "🧪 معافیتِ خودت برگشت — گیت‌ها دیگه برای تو اعمال نمی‌شن"],
+  efjoff: ["ok", "⏸ گیت ورودی خاموش شد"],
+  bfadm: ["ok", "✅ {n} ادمین جوین اجباری اضافه شد (بهش خبر رفت 💎)"],
+  bfadmdel: ["ok", "🗑 ادمین حذف شد"],
+  momok: ["ok", "🎛 سوئیچ‌های مادر ذخیره شد"],
+  cbfl: ["ok", "💾 ذخیره شد"],
+  clean: ["ok", "🧹 پاک‌سازی انجام شد: {n} جعبه‌ی منقضی حذف شد"],
+  mainton: ["warn", "🚧 حالت تعمیر روشن شد — کاربرا پیام آپدیت می‌گیرن"],
+  maintoff: ["ok", "✅ حالت تعمیر خاموش شد — ربات برگشت"],
+  bkok: ["ok", "\u267b\ufe0f \u0628\u0627\u0632\u06cc\u0627\u0628\u06cc \u0627\u0646جام شد \u2014 \u06ccک عکس از وضعیتی قبلیت هم گرفته شد (برای برگشت)"],
+  bkbad: ["err", "\u26a0\ufe0f بازیابی انجام نشد"],
+  bkconfirm: ["err", "\u26a0\ufe0f برای تأیید، باید در کادر عیناً کلمهِ RESTORE را بنویسی"],
+};
+  var qs=new URLSearchParams(location.search);
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function token(){ try{return sessionStorage.getItem("bb_panel_token")||"";}catch(e){return "";} }
+  function botp(){ try{return sessionStorage.getItem("bb_botp")||"";}catch(e){return "";} }
+  function setToken(t){ try{ if(t) sessionStorage.setItem("bb_panel_token",t); else sessionStorage.removeItem("bb_panel_token"); }catch(e){} }
+  function setBotp(b){ try{ if(b) sessionStorage.setItem("bb_botp",b); else sessionStorage.removeItem("bb_botp"); }catch(e){} }
+  function flashHtml(flash,n){ if(!flash||!PANEL_FLASH[flash])return ""; var f=PANEL_FLASH[flash]; return '<div class="flash '+f[0]+'">'+esc(String(f[1]).replace("{n}",n||"0"))+'</div>'; }
+  function showLogin(kind,next,left,lockMin){
+    var msgs={wrong:"⛔ رمز اشتباهه!"+(left?" "+left+" بار دیگه می‌تونی امتحان کنی":""),locked:"🔒 زیاد امتحان کردی — "+(lockMin||10)+" دقیقه دیگه بیا",expired:"⌛ نشستت تموم شد — دوباره وارد شو",bye:"👋 خارج شدی — منتظرت می‌مونیم 😎",nokey:"⚠️ ADMIN_KEY ست نشده"};
+    var showForm=kind!=="nokey"&&kind!=="locked";
+    var errBox=msgs[kind]?(kind==="bye"?'<div class="login-ok on">'+esc(msgs[kind])+'</div>':'<div class="login-err on">'+esc(msgs[kind])+'</div>'):"";
+    document.getElementById("app").innerHTML='<div class="login-wrap"><div class="login-card glass"><div class="lock-logo">🖥</div><h1>پنل مدیریت 👑</h1><p class="hint">جای VIPهاست — فقط با رمز وارد می‌شی 🔐</p>'+(showForm?'<form id="lf" style="display:flex;flex-direction:column;gap:10px"><input type="hidden" id="next" value="'+esc(next||"dash")+'"><div class="pw-box"><input type="password" id="pw" dir="ltr" placeholder="ADMIN_KEY…" autocomplete="current-password" autofocus><button type="button" class="pw-eye" onclick="var i=this.parentNode.querySelector(\'input\');i.type=i.type===\'password\'?\'text\':\'password\';this.textContent=i.type===\'password\'?\'👁\':\'🙈\'">👁</button></div><button class="login-btn" style="margin-top:0" type="submit">🔓 ورود</button></form>':"")+errBox+'<p class="hint" style="margin:16px 0 0;font-size:11.5px">🛡 ۵ بار رمز اشتباه = ۱۰ دقیقه قفل · نشست: ۱۲ ساعت</p></div></div>';
+    var lf=document.getElementById("lf");
+    if(lf) lf.addEventListener("submit",function(e){ e.preventDefault(); doLogin(document.getElementById("pw").value, document.getElementById("next").value); });
+  }
+  function doLogin(key,next){
+    fetch(API+"/api/panel/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:key})})
+      .then(function(r){return r.json();})
+      .then(function(d){ if(d&&d.ok){ setToken(d.token); setBotp(""); loadTab(next||"dash",{}); } else if(d&&d.error==="locked") showLogin("locked",next,0,d.lockMin); else if(d&&d.error==="nokey") showLogin("nokey",next); else showLogin("wrong",next,d&&d.left); })
+      .catch(function(){ showLogin("wrong",next); });
+  }
+  function doPerm(p,tab,id){ fetch(API+"/api/panel/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({perm:p})}).then(function(r){return r.json();}).then(function(d){ if(d&&d.ok){ setToken(d.token); setBotp(""); loadTab(tab||"dash",id?{id:id}:{}); } else showLogin("expired",tab); }).catch(function(){ showLogin("expired",tab); }); }
+  function doBotp(b,tab){ fetch(API+"/api/panel/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({botp:b})}).then(function(r){return r.json();}).then(function(d){ if(d&&d.ok){ setBotp(b); setToken(""); loadTab(tab||"bst",{}); } else showLogin("expired",tab); }).catch(function(){ showLogin("expired",tab); }); }
+  function logout(){ setToken(""); setBotp(""); try{history.replaceState(null,"",location.pathname+"?bye=1");}catch(e){} showLogin("bye","dash"); }
+  function wireFragments(){
+    var root=document.documentElement,btn=document.getElementById('themeBtn');
+    function icon(){if(btn)btn.textContent=root.getAttribute('data-theme')==='dark'?'☀️':'🌙';}
+    icon();
+    if(btn)btn.addEventListener('click',function(){var nx=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',nx);try{localStorage.setItem('bb-theme',nx);}catch(e){}icon();});
+    var els=document.querySelectorAll('.cnt');
+    for(var k=0;k<els.length;k++){(function(el){var target=parseFloat(el.getAttribute('data-n'))||0;var start=null;var isDec=el.getAttribute('data-d')==='1';function step(ts){if(!start)start=ts;var p=Math.min(1,(ts-start)/900);var val=target*(1-Math.pow(1-p,3));el.textContent=isDec?val.toFixed(1).toLocaleString('fa-IR'):Math.round(val).toLocaleString('fa-IR');if(p<1)requestAnimationFrame(step);}requestAnimationFrame(step);})(els[k]);}
+    var dts=document.querySelectorAll('.donut');
+    setTimeout(function(){for(var d=0;d<dts.length;d++){var pp=dts[d].getAttribute('data-p');if(pp)dts[d].style.setProperty('--p',pp);}},150);
+    var fs=document.querySelectorAll('.flash');
+    for(var f2=0;f2<fs.length;f2++){(function(fl){var x=document.createElement('button');x.className='fx';x.textContent='✕';x.setAttribute('type','button');x.addEventListener('click',function(){fl.style.transition='opacity .3s';fl.style.opacity='0';setTimeout(function(){if(fl.parentNode)fl.remove();},320);});fl.appendChild(x);setTimeout(function(){if(fl.parentNode){fl.style.transition='opacity .4s';fl.style.opacity='0';setTimeout(function(){if(fl.parentNode)fl.remove();},430);}},7000);})(fs[f2]);}
+    var flt=document.getElementById('fjFilter');
+    if(flt)flt.addEventListener('input',function(){var q=flt.value;var cards=document.querySelectorAll('.fj-sec');for(var c=0;c<cards.length;c++)cards[c].style.display=cards[c].textContent.indexOf(q)>=0?'':'none';});
+    // intercept panel.html links/forms
+    document.querySelectorAll('a[href^="panel.html"]').forEach(function(a){
+      a.addEventListener("click",function(e){
+        e.preventDefault();
+        var u=new URL(a.href);
+        var p=u.searchParams;
+        if(p.get("do")==="logout"){ logout(); return; }
+        var act=p.get("act");
+        if(act){ postAction(Object.fromEntries(p.entries())); }
+        else { var o={}; p.forEach(function(v,k){o[k]=v;}); loadTab(o.tab||"dash",o); }
+      });
+    });
+    document.querySelectorAll('form[action^="panel.html"]').forEach(function(f){
+      f.addEventListener("submit",function(e){
+        e.preventDefault();
+        var fd=new FormData(f); var o={};
+        fd.forEach(function(v,k){o[k]=String(v);});
+        if((f.method||"get").toLowerCase()==="get"){ loadTab(o.tab||"dash",o); }
+        else postAction(o);
+      });
+    });
+    // destructive confirm (same regex as server shell)
+    var re=/act=[a-z0-9_]*(del|remove|reset|clear|clean|wipe|purge|kick|drop)/i;
+    document.querySelectorAll('a[href*="act="]').forEach(function(a){
+      if(a.dataset.conf==="1")return;
+      var h=a.getAttribute("href")||"";
+      if(!re.test(h))return;
+      a.addEventListener("click",function(e){ e.preventDefault(); if(window.confirm("مطمئنی؟ این کار انجام بشه دیگه برنمی‌گرده 🗑")){ a.dataset.conf="1"; a.click(); } },true);
+    });
+  }
+  function postAction(o){
+    var body={}; for(var k in o) body[k]=o[k];
+    if(botp()) body.botp=botp(); else body.token=token();
+    fetch(API+"/api/panel",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(!d||!d.ok){ if(d&&d.error==="expired") showLogin("expired",o.tab||"dash"); else alert((d&&d.error)||"…"); return; }
+        var keep={}; if(o.id)keep.id=o.id; if(o.pid)keep.pid=o.pid; if(o.uid2)keep.uid2=o.uid2;
+        loadTab(d.tab||o.tab||"dash",keep,d.flash,d.n);
+      })
+      .catch(function(){ alert("…"); });
+  }
+  function loadTab(tab,extra,flash,n){
+    var q=new URLSearchParams(); q.set("tab",tab);
+    if(extra) for(var k in extra) if(extra[k]!==undefined&&extra[k]!=="") q.set(k,extra[k]);
+    if(flash){ q.set("flash",flash); if(n)q.set("n",n); }
+    var url=API+"/api/panel?"+q.toString();
+    var opts={};
+    if(botp()){ q.set("botp",botp()); url=API+"/api/panel?"+q.toString(); }
+    else opts.headers={Authorization:"Bearer "+token()};
+    try{history.replaceState(null,"",location.pathname+"?"+q.toString());}catch(e){}
+    fetch(url,opts).then(function(r){return r.json();}).then(function(d){
+      if(!d||!d.ok){ showLogin("expired",tab); return; }
+      render(d);
+    }).catch(function(){ showLogin("expired",tab); });
+  }
+  function render(d){
+    if(d.kind==="bot"){
+      var bot=d.bot||{};
+      var tabs=[["bst","📊 آمار"],["bbox","📦 جعبه‌ها"],["bbc","📣 برودکست"],["bus","👥 کاربران"],["bset","⚙️ تنظیمات"]];
+      var tabsHtml=tabs.map(function(t){return '<a class="tab'+(t[0]===d.tab?" on":"")+'" href="panel.html?botp='+encodeURIComponent(botp())+'&tab='+t[0]+'">'+t[1]+'</a>';}).join("");
+      var st=bot.status==="active"?"🟢 فعال":bot.status==="asleep"?"😴 خوابیده":"⏸ متوقف";
+      document.getElementById("app").innerHTML='<div class="wrap"><div class="topbar"><div class="brand"><span class="logo">🗃</span><div>'+esc(bot.brand_name||bot.name||"")+'<div class="bsub">@'+esc(bot.username||"")+' · پنل بات من</div></div></div><div class="badges"><span class="badge b-ok">'+esc(st)+'</span><span class="badge b-mom">👑 زیرمجموعه‌ی ناوگان</span><button type="button" class="btn sm" id="themeBtn">🌙</button></div></div><div class="tabs">'+tabsHtml+'</div>'+flashHtml(d.flash,d.n)+d.bodyHtml+'</div>';
+      wireFragments();
+      if(d.bodyHtml&&d.bodyHtml.indexOf("bcLive")>=0) setTimeout(function(){loadTab(d.tab,{});},4500);
+      return;
+    }
+    var tabs=[["dash","📊 داشبورد"],["bots","🤖 بات‌ها"],["fj","🔗 جوین اجباری"],["bc","📣 برودکست"],["ch","🏁 چالش‌ها"],["an","📈 آمار"],["usrs","👥 کاربران"],["tools","🛠 ابزارها"]];
+    var tabsHtml=tabs.map(function(t){return '<a class="ptab'+(t[0]===d.tab?" on":"")+'" href="panel.html?tab='+t[0]+'">'+t[1]+'</a>';}).join("");
+    document.getElementById("app").innerHTML='<div class="topbar glass"><a class="brand" href="panel.html?tab=dash"><span class="logo">📦</span><span>کنسول مادر — جعبه جادویی 👑</span></a><div class="top-actions"><button type="button" class="iconbtn" id="themeBtn" title="تم">🌙</button><a class="iconbtn" href="panel.html?do=logout" title="خروج" style="text-decoration:none">🚪</a></div></div><div class="ptabs glass">'+tabsHtml+'</div><div class="wrap">'+flashHtml(d.flash,d.n)+d.bodyHtml+'<div class="foot">🖥 پنل مدیریت — نشست: ۱۲ ساعت · خروج از 🚪 بالا · دوباره خواستی؟ توی بات <b>/panel</b></div></div>';
+    wireFragments();
+    if(d.tab==="bc"&&d.bodyHtml&&d.bodyHtml.indexOf('id="bcLive"')>=0){ try{var ta=document.getElementById("bcText");if(ta){var sv=localStorage.getItem("bbfbc");if(sv&&!ta.value)ta.value=sv;ta.addEventListener("input",function(){localStorage.setItem("bbfbc",ta.value);});}}catch(e){} setTimeout(function(){loadTab("bc",{});},4500); }
+  }
+  // boot
+  if(qs.get("do")==="logout"){ logout(); }
+  else if(qs.get("p")){ doPerm(qs.get("p"),qs.get("tab")||"dash",qs.get("id")); }
+  else if(qs.get("botp")){ doBotp(qs.get("botp"),qs.get("tab")||"bst"); }
+  else if(botp()){ var o={}; qs.forEach(function(v,k){o[k]=v;}); loadTab(o.tab||"bst",o); }
+  else if(token()){ var o2={}; qs.forEach(function(v,k){o2[k]=v;}); if(o2.act) postAction(o2); else loadTab(o2.tab||"dash",o2); }
+  else showLogin(qs.get("bye")?"bye":"",qs.get("tab")||"dash");
+})();
+</script>
+</body>
+</html>
